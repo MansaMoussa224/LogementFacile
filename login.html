@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Connexion - MansaLoge</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+  <div class="bg-white p-8 rounded shadow-md w-full max-w-md">
+    <h2 class="text-2xl font-bold mb-4 text-center">Connexion</h2>
+    <form id="loginForm" class="space-y-4">
+      <input type="text" placeholder="Nom d'utilisateur" name="username" required class="w-full p-2 border rounded"/>
+      <input type="password" placeholder="Mot de passe" name="password" required class="w-full p-2 border rounded"/>
+      <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">Se connecter</button>
+      <p class="text-center text-gray-600 mt-4">Pas encore inscrit ? <a href="register.html" class="text-indigo-600 hover:underline">Créer un compte</a></p>
+      <p class="text-center text-gray-600 mt-4">Mot de passe oublié ? <a href="#" class="text-indigo-600 hover:underline">Réinitialiser</a></p>         
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const username = this.username.value.trim();
+      const password = this.password.value;
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const user = users.find(u => u.username === username && u.password === password);
+      if (!user) {
+        alert("Identifiants incorrects. Veuillez réessayer.");
+        return;
+      }
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      if (user.role === 'admin') {
+        window.location.href = 'adminDashboard.html';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    });
+  </script>
+</body>
+</html>

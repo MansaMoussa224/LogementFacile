@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact - MansaLoge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+  <header class="bg-white shadow-md py-4 px-8 flex flex-col md:flex-row justify-between items-center w-full mb-8 rounded-none md:rounded-none">
+    <a href="index.html" class="text-3xl font-extrabold text-indigo-600 tracking-tight">MansaLoge</a>
+    <nav class="mt-4 md:mt-0 flex gap-6 text-lg">
+      <a href="index.html" class="text-gray-700 hover:text-indigo-600 font-medium">Accueil</a>
+      <a href="service.html" class="text-gray-700 hover:text-indigo-600 font-medium">Services</a>
+      <a href="contact.html" class="text-indigo-600 font-bold underline">Contact</a>
+    </nav>
+  </header>
+  <main class="flex-1 flex items-center justify-center w-full">
+    <div class="bg-white p-10 rounded-xl shadow-lg w-full max-w-lg mx-auto">
+      <h2 class="text-3xl font-extrabold mb-6 text-indigo-700 text-center">Nous contacter</h2>
+      <form id="contactForm" class="space-y-6">
+        <input type="text" name="nom" id="nom" placeholder="Votre nom" required class="w-full text-lg px-4 py-3 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        <input type="email" name="email" id="email" placeholder="Votre email" required class="w-full text-lg px-4 py-3 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        <textarea name="message" id="message" placeholder="Votre message" required class="w-full text-lg px-4 py-3 border border-indigo-200 rounded-lg h-32 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+        <button type="submit" id="envoyerBtn" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition font-bold flex items-center justify-center gap-2 text-lg shadow">
+          <span id="btnText">Envoyer</span>
+          <svg id="btnSpinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg>
+        </button>
+      </form>
+      <div id="messageStatus" class="mt-6 text-center text-lg"></div>
+    </div>
+  </main>
+  <footer class="bg-white py-6 border-t text-center text-gray-600 w-full rounded-none md:rounded-none mt-auto">
+    <div class="flex flex-col md:flex-row items-center justify-between w-full px-8 max-w-7xl mx-auto">
+      <span class="font-semibold">&copy; 2025 MansaLoge - Tous droits réservés.</span>
+      <div class="flex gap-4 mt-4 md:mt-0">
+        <a href="#" class="hover:text-indigo-600"><svg class="h-6 w-6 inline" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.56v14.91c0 2.52-2.05 4.57-4.57 4.57H4.57C2.05 24.04 0 21.99 0 19.47V4.56C0 2.04 2.05 0 4.57 0h14.86C21.95 0 24 2.05 24 4.56zM7.19 19.47h2.86v-7.14H7.19v7.14zm1.43-8.57c.92 0 1.67-.75 1.67-1.67s-.75-1.67-1.67-1.67-1.67.75-1.67 1.67.75 1.67 1.67 1.67zm8.57 8.57h2.86v-4.29c0-2.04-1.67-3.71-3.71-3.71s-3.71 1.67-3.71 3.71v4.29h2.86v-4.29c0-.79.64-1.43 1.43-1.43s1.43.64 1.43 1.43v4.29z"/></svg></a>
+        <a href="#" class="hover:text-indigo-600"><svg class="h-6 w-6 inline" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.56v14.91c0 2.52-2.05 4.57-4.57 4.57H4.57C2.05 24.04 0 21.99 0 19.47V4.56C0 2.04 2.05 0 4.57 0h14.86C21.95 0 24 2.05 24 4.56zM7.19 19.47h2.86v-7.14H7.19v7.14zm1.43-8.57c.92 0 1.67-.75 1.67-1.67s-.75-1.67-1.67-1.67-1.67.75-1.67 1.67.75 1.67 1.67 1.67zm8.57 8.57h2.86v-4.29c0-2.04-1.67-3.71-3.71-3.71s-3.71 1.67-3.71 3.71v4.29h2.86v-4.29c0-.79.64-1.43 1.43-1.43s1.43.64 1.43 1.43v4.29z"/></svg></a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const nom = document.getElementById('nom').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const btnText = document.getElementById('btnText');
+      const btnSpinner = document.getElementById('btnSpinner');
+      const statusDiv = document.getElementById('messageStatus');
+      btnText.textContent = 'Envoi...';
+      btnSpinner.classList.remove('hidden');
+      statusDiv.textContent = '';
+      try {
+        const res = await fetch('/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nom, email, message })
+        });
+        const text = await res.text();
+        if (res.ok) {
+          statusDiv.textContent = text;
+          statusDiv.className = 'mt-4 text-center text-green-600 font-semibold';
+          document.getElementById('contactForm').reset();
+        } else {
+          statusDiv.textContent = text;
+          statusDiv.className = 'mt-4 text-center text-red-600 font-semibold';
+        }
+      } catch (err) {
+        statusDiv.textContent = "Erreur réseau. Veuillez réessayer.";
+        statusDiv.className = 'mt-4 text-center text-red-600 font-semibold';
+      }
+      btnText.textContent = 'Envoyer';
+      btnSpinner.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

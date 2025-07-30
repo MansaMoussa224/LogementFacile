@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MansaLoge - Plateforme de logements</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="flex flex-col min-h-screen bg-gray-100 text-gray-800 scroll-smooth">
+
+  <!-- 🔝 HEADER -->
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="index.html" class="text-2xl font-bold text-indigo-600">MansaLoge</a>
+      <button id="burger" class="md:hidden text-3xl text-indigo-600 focus:outline-none"
+        aria-label="Ouvrir le menu">&#9776;</button>
+      <nav id="navMenu" class="space-y-2 hidden md:flex md:space-x-4 md:space-y-0 md:flex-row md:items-center">
+        <a href="apropo.html" class="hover:text-indigo-600 block md:inline">À propos</a>
+        <a href="service.html" class="hover:text-indigo-600 block md:inline">Nos services</a>
+        <a href="contact.html" class="hover:text-indigo-600 block md:inline">Contact</a>
+        <a href="ajout.html"
+          class="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700 block md:inline">Publier</a>
+        <a href="adminDashboard.html"
+          class="bg-gray-200 text-indigo-700 px-3 py-1 rounded hover:bg-gray-300 block md:inline">Dashboard Admin</a>
+        <!-- Le bouton Ajouter un utilisateur est affiché uniquement sur le dashboard admin -->
+      </nav>
+    </div>
+  </header>
+  <!--Slide d'image  -->
+  <div class="relative w-full overflow-hidden h-96 mt-15">
+    <div id="slider" class="flex transition-transform duration-700 ease-in-out w-[300%]">
+      <!-- slide 1 -->
+      <div class="w-full flex-shrint-0 relative">
+        <img src="image/Pro.jpg" class="w-full h-96 object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+          <div class="text-center">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-4 drop-shadow-lg">Bienvenue sur MansaLoge</h2>
+            <p class="text-lg md:text-2xl text-white drop-shadow">Trouvez, publiez et gérez vos annonces de logement en Guinée facilement !</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🧱 CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 space-y-20">
+
+    <!-- Annonces récentes -->
+    <section id="annonces">
+      <h2 class="text-2xl font-bold mb-4">Annonces récentes</h2>
+      <form id="searchForm" class="flex flex-wrap gap-4 mb-8 items-center justify-center bg-white p-6 rounded-xl shadow-lg border border-indigo-100">
+        <div class="flex flex-col w-full sm:w-auto sm:flex-row gap-4 flex-1">
+          <div class="relative flex-1">
+            <input type="text" id="searchLocalite" placeholder="🔍 Localité, quartier..." class="border border-indigo-300 p-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" /></svg></span>
+          </div>
+          <input type="number" id="searchPrixMin" placeholder="Prix min" class="border border-indigo-300 p-3 rounded-lg w-full sm:w-32 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" min="0" />
+          <input type="number" id="searchPrixMax" placeholder="Prix max" class="border border-indigo-300 p-3 rounded-lg w-full sm:w-32 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" min="0" />
+          <select id="searchType" class="border border-indigo-300 p-3 rounded-lg w-full sm:w-40 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            <option value="">Type</option>
+            <option value="Appartement">Appartement</option>
+            <option value="Maison">Maison</option>
+            <option value="Studio">Studio</option>
+            <option value="Chambre">Chambre</option>
+          </select>
+        </div>
+        <button type="submit" class="bg-indigo-600 text-white px-6 py-3 rounded-lg shadow hover:bg-indigo-700 font-bold w-full sm:w-auto transition">Rechercher</button>
+      </form>
+      <div id="annonces-list" class="flex flex-wrap gap-6 justify-center"></div>
+    </section>
+
+    <!-- Accueil --> 
+    <section id="accueil" class="mb-12">
+      <h2 class="text-3xl font-bold mb-4 text-indigo-700">Bienvenue sur MansaLoge</h2>
+      <p class="mb-6 text-lg text-gray-700">La plateforme idéale pour <strong>trouver, publier ou gérer</strong> vos
+        annonces de logement en Guinée. Simplifiez vos recherches et vos démarches immobilières avec MansaLoge.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        <div class="bg-white rounded shadow p-6 text-center">
+          <h3 class="text-xl font-bold text-indigo-600 mb-2">+500 annonces</h3>
+          <p class="text-gray-600">Un large choix de logements partout en Guinée.</p>
+        </div>
+        <div class="bg-white rounded shadow p-6 text-center">
+          <h3 class="text-xl font-bold text-indigo-600 mb-2">Sécurité & Fiabilité</h3>
+          <p class="text-gray-600">Des annonces vérifiées et des propriétaires authentifiés.</p>
+        </div>
+        <div class="bg-white rounded shadow p-6 text-center">
+          <h3 class="text-xl font-bold text-indigo-600 mb-2">Support 24/7</h3>
+          <p class="text-gray-600">Notre équipe vous accompagne à chaque étape.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row items-center justify-between bg-indigo-50 rounded p-6 mb-8">
+        <div class="mb-4 md:mb-0">
+          <h4 class="text-xl font-semibold text-indigo-700 mb-2">Pourquoi choisir MansaLoge ?</h4>
+          <ul class="list-disc ml-6 text-gray-700">
+            <li>Interface simple et rapide</li>
+            <li>Publication gratuite d'annonces</li>
+            <li>Recherche avancée par critères</li>
+            <li>Gestion facile de vos annonces</li>
+          </ul>
+        </div>
+        <a href="ajout.html"
+          class="bg-indigo-600 text-white px-6 py-3 rounded shadow hover:bg-indigo-700 font-bold">Publier une
+          annonce</a>
+      </div>
+
+      <div class="text-center mt-8">
+        <h4 class="text-lg font-semibold mb-2 text-indigo-700">Rejoignez la communauté MansaLoge !</h4>
+        <p class="text-gray-600 mb-4">Des milliers d'utilisateurs font confiance à notre plateforme pour leurs besoins
+          immobiliers.</p>
+        <a href="register.html" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 font-bold">Créer un
+          compte</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 🔚 FOOTER -->
+  <footer class="bg-white border-t mt-12">
+    <div class="text-center text-sm text-gray-500 py-4">
+      © 2025 MansaLoge. Tous droits réservés.
+    </div>
+  </footer>
+
+  <!-- ✅ SCRIPTS -->
+  <script>
+    // Nouvelle logique d'affichage des annonces depuis la base de données (API)
+    function afficherAnnonces(filtre = {}) {
+      const annoncesList = document.getElementById('annonces-list');
+      annoncesList.innerHTML = '';
+      fetch('http://localhost:3000/api/annonces')
+        .then(response => response.json())
+        .then(data => {
+          // Filtrage côté client si besoin
+          let annonces = data;
+          if (filtre.localite) {
+            annonces = annonces.filter(a => (a.localite || a.adresse || '').toLowerCase().includes(filtre.localite.toLowerCase()));
+          }
+          if (filtre.prixMin) {
+            annonces = annonces.filter(a => parseInt(a.prix) >= filtre.prixMin);
+          }
+          if (filtre.prixMax) {
+            annonces = annonces.filter(a => parseInt(a.prix) <= filtre.prixMax);
+          }
+          if (filtre.type) {
+            annonces = annonces.filter(a => (a.type || '').toLowerCase() === filtre.type.toLowerCase());
+          }
+          if (!Array.isArray(annonces) || annonces.length === 0) {
+            annoncesList.innerHTML = '<p class="text-gray-500">Aucune annonce trouvée.</p>';
+            return;
+          }
+          annonces.forEach(annonce => {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-lg shadow-md overflow-hidden flex flex-col transition hover:shadow-xl border border-gray-100 max-w-sm w-full sm:w-80';
+            const imageHtml = annonce.image
+              ? `<img src="${annonce.image}" alt="Photo logement" class="w-full h-64 object-cover">`
+              : '<div class="w-full h-64 bg-gray-200 flex items-center justify-center text-gray-400">Aucune image</div>';
+            card.innerHTML = `
+              ${imageHtml}
+              <div class="p-6 flex flex-col justify-between">
+                <h3 class="font-bold text-xl mb-2 text-indigo-700">${annonce.localite || annonce.adresse || 'Localité inconnue'}</h3>
+                <p class="mb-2 text-gray-700">${annonce.description ? annonce.description.substring(0, 80) + (annonce.description.length > 80 ? '...' : '') : ''}</p>
+                <span class="inline-block bg-indigo-100 text-indigo-700 px-2 py-1 rounded mb-2">${annonce.prix ? annonce.prix + ' GNF' : 'Prix inconnu'}</span>
+                <div class="flex gap-2 mt-4">
+                  <button class="voir-plus bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700">Voir plus</button>
+                  <button class="contacter bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Contacter</button>
+                </div>
+              </div>
+            `;
+            card.querySelector('.voir-plus').onclick = function () {
+              afficherDetailsAnnonce(annonce);
+            };
+            card.querySelector('.contacter').onclick = function () {
+              contacterAnnonceAccueil(annonce);
+            };
+            annoncesList.appendChild(card);
+          });
+        })
+        .catch(error => {
+          annoncesList.innerHTML = '<p class="text-red-500">Erreur lors du chargement des annonces.</p>';
+          console.error('Erreur lors du chargement des annonces :', error);
+        });
+    }
+    let currenIndex = 0;
+    const slider = document.getElementById('slider');
+    const totalSlides = slider.children.length;
+    function updateSlide() {
+      slider.style.transform = `translateX(-${currenIndex * 100}%)`;
+    }
+    function nexSlide() {
+      currenIndex = (currenIndex + 1) % totalSlides;
+      updateSlide();
+    }
+    function prevSlide() {
+      currenIndex = (currenIndex - 1 + totalSlides) % totalSlides;
+      updateSlide();
+    }
+    setInterval(nexSlide, 5000);
+    document.addEventListener('DOMContentLoaded', function () {
+      // Menu burger
+      const burger = document.getElementById('burger');
+      const navMenu = document.getElementById('navMenu');
+      burger.addEventListener('click', function () {
+        navMenu.classList.toggle('hidden');
+        navMenu.classList.toggle('flex');
+        navMenu.classList.toggle('flex-col');
+        navMenu.classList.toggle('absolute');
+        navMenu.classList.toggle('top-16');
+        navMenu.classList.toggle('left-0');
+        navMenu.classList.toggle('w-full');
+        navMenu.classList.toggle('bg-white');
+        navMenu.classList.toggle('shadow-md');
+        navMenu.classList.toggle('z-50');
+        navMenu.classList.toggle('p-4');
+      });
+
+      // ...la fonction afficherAnnonces est maintenant basée sur l'API ci-dessus...
+      // Gestion du formulaire de recherche
+      document.getElementById('searchForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const localite = document.getElementById('searchLocalite').value.trim();
+        const prixMin = parseInt(document.getElementById('searchPrixMin').value) || null;
+        const prixMax = parseInt(document.getElementById('searchPrixMax').value) || null;
+        const type = document.getElementById('searchType').value;
+        afficherAnnonces({ localite, prixMin, prixMax, type });
+      });
+      // Recherche instantanée sur tous les champs
+      ['searchLocalite','searchPrixMin','searchPrixMax','searchType'].forEach(id => {
+        document.getElementById(id).addEventListener('input', function() {
+          const localite = document.getElementById('searchLocalite').value.trim();
+          const prixMin = parseInt(document.getElementById('searchPrixMin').value) || null;
+          const prixMax = parseInt(document.getElementById('searchPrixMax').value) || null;
+          const type = document.getElementById('searchType').value;
+          afficherAnnonces({ localite, prixMin, prixMax, type });
+        });
+      });
+
+      // Popup détails annonce
+      function afficherDetailsAnnonce(annonce) {
+        const popup = document.createElement('div');
+        popup.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+        popup.innerHTML = `
+          <div class="bg-white p-0 rounded-xl shadow-2xl max-w-3xl w-full relative overflow-hidden">
+            <button id="closePopup" class="absolute top-3 right-3 text-gray-500 hover:text-red-600 text-2xl font-bold z-10">&times;</button>
+            <div class="w-full h-44 bg-gray-100 flex items-center justify-center relative">
+              ${annonce.image ? `<img src="${annonce.image}" alt="Photo logement" class="w-full h-full object-cover rounded-t-xl">` : '<span class="text-gray-400">Aucune image</span>'}
+              <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/60 to-transparent p-4">
+                <h3 class="font-bold text-2xl text-white drop-shadow mb-1">${annonce.localite}</h3>
+                <span class="inline-block bg-indigo-600 text-white px-3 py-1 rounded font-bold text-lg">${annonce.prix} GNF / mois</span>
+              </div>
+            </div>
+            <div class="p-8">
+              <p class="mb-4 text-gray-700 text-base"><strong>Description :</strong> ${annonce.description}</p>
+              <div class="mb-4">
+                <strong class="block text-indigo-700 mb-2">Caractéristiques</strong>
+                <div class="grid grid-cols-2 gap-2 text-gray-700">
+                  <div><span class="font-semibold">Type :</span> ${annonce.type || 'Non précisé'}</div>
+                  <div><span class="font-semibold">Adresse :</span> ${annonce.adresse || 'Non précisée'}</div>
+                  <div><span class="font-semibold">Surface :</span> ${annonce.surface || 'Non précisée'} m²</div>
+                  <div><span class="font-semibold">Chambres :</span> ${annonce.chambres || 'Non précisé'}</div>
+                  <div><span class="font-semibold">Salles de bain :</span> ${annonce.sdb || 'Non précisé'}</div>
+                  <div><span class="font-semibold">Accès :</span> ${annonce.acces || 'Non précisé'}</div>
+                  <div><span class="font-semibold">Électricité :</span> ${annonce.electricite || 'Non précisé'}</div>
+                  <div><span class="font-semibold">Eau :</span> ${annonce.eau || 'Non précisé'}</div>
+                  <div><span class="font-semibold">Meublé :</span> ${annonce.meuble ? 'Oui' : 'Non'}</div>
+                </div>
+              </div>
+              <div class="mb-4 bg-indigo-50 rounded p-4">
+                <strong class="block text-indigo-700 mb-2">Annonceur</strong>
+                <div class="grid grid-cols-2 gap-2 text-gray-700">
+                  <div><span class="font-semibold">Nom :</span> ${annonce.auteur || 'Non précisé'}</div>
+                  <div><span class="font-semibold">Adresse :</span> ${annonce.adresse || 'Non précisée'}</div>
+                  <div><span class="font-semibold">Rôle :</span> ${annonce.role || 'Propriétaire'}</div>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 mt-2">
+                <button id="contacterAnnonce" class="bg-green-600 text-white px-5 py-2 rounded-lg shadow hover:bg-green-700 font-bold">Contacter</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(popup);
+        document.getElementById('closePopup').onclick = function () {
+          popup.remove();
+        };
+        document.getElementById('contacterAnnonce').onclick = function () {
+          contacterAnnonceAccueil(annonce);
+        };
+      }
+
+      // Modal de contact sur la page d'accueil
+      function contacterAnnonceAccueil(annonce) {
+        // Si l'annonce contient un email, propose un mailto, sinon un formulaire
+        let email = annonce.email || annonce.emailUtilisateur || '';
+        // Supprimer un ancien modal si présent
+        const oldModal = document.getElementById('modal-contact-annonce');
+        if (oldModal) oldModal.remove();
+        let html = `
+          <div class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" id="modal-contact-annonce">
+            <div class="bg-white p-6 rounded shadow-md w-full max-w-lg relative">
+              <button onclick="document.getElementById('modal-contact-annonce').remove()" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">&times;</button>
+              <h3 class="text-xl font-bold mb-4">Contacter le propriétaire</h3>
+              ${email ? `<a href='mailto:${email}' class='bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700'>Envoyer un email</a>` : `
+                <form onsubmit=\"event.preventDefault(); envoyerMessageContactAccueil('${annonce._id || annonce.id}');\" class='space-y-4'>
+                  <input type='text' id='contact-nom' placeholder='Votre nom' required class='w-full px-3 py-2 border rounded'>
+                  <input type='email' id='contact-email' placeholder='Votre email' required class='w-full px-3 py-2 border rounded'>
+                  <textarea id='contact-message' placeholder='Votre message' required class='w-full px-3 py-2 border rounded h-24'></textarea>
+                  <button type='submit' class='bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700'>Envoyer</button>
+                </form>`}
+            </div>
+          </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', html);
+      }
+
+      async function envoyerMessageContactAccueil(annonceId) {
+        const nom = document.getElementById('contact-nom').value;
+        const email = document.getElementById('contact-email').value;
+        const message = document.getElementById('contact-message').value;
+        try {
+          const res = await fetch('http://localhost:3000/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nom, email, contenu: message, annonceId })
+          });
+          if (!res.ok) throw new Error('Erreur lors de l\'envoi du message');
+          alert('Message envoyé !');
+          document.getElementById('modal-contact-annonce').remove();
+        } catch (e) {
+          alert('Erreur lors de l\'envoi du message.');
+        }
+      }
+
+      afficherAnnonces();
+    });
+  </script>
+</body>
+
+</html>

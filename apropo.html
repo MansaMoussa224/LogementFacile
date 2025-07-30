@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>À propos - MansaLoge</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="index.html" class="text-2xl font-bold text-indigo-600">MansaLoge</a>
+      <nav class="space-x-4 flex items-center">
+        <a href="index.html" class="hover:text-indigo-600 font-medium">Accueil</a>
+        <a href="ajout.html" class="bg-indigo-600 text-white px-4 py-2 rounded-lg shadow hover:bg-indigo-700 font-bold transition">Publier</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl mx-auto p-6 bg-white mt-8 rounded shadow">
+    <section class="mb-10">
+      <h1 class="text-4xl font-extrabold text-indigo-700 mb-4 text-center">À propos de MansaLoge</h1>
+      <p class="mb-8 text-lg text-gray-700 text-center max-w-2xl mx-auto">MansaLoge est la plateforme moderne qui connecte propriétaires et chercheurs de logements en Guinée. Notre objectif : simplifier la recherche, la publication et la gestion d'annonces immobilières, avec rapidité, sécurité et transparence.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center mb-8">
+        <div class="bg-indigo-50 rounded-xl shadow p-6 flex flex-col items-center">
+          <span class="text-4xl text-indigo-600 mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v4a1 1 0 001 1h3v4a1 1 0 001 1h4a1 1 0 001-1v-4h3a1 1 0 001-1V7a1 1 0 00-1-1H4a1 1 0 00-1 1z" /></svg></span>
+          <h3 class="font-bold text-xl mb-2">Sécurité & Fiabilité</h3>
+          <p class="text-gray-600">Des annonces vérifiées et des propriétaires authentifiés pour une expérience sereine.</p>
+        </div>
+        <div class="bg-indigo-50 rounded-xl shadow p-6 flex flex-col items-center">
+          <span class="text-4xl text-indigo-600 mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3z" /></svg></span>
+          <h3 class="font-bold text-xl mb-2">Simplicité & Rapidité</h3>
+          <p class="text-gray-600">Une interface intuitive pour publier et trouver un logement en quelques clics.</p>
+        </div>
+        <div class="bg-indigo-50 rounded-xl shadow p-6 flex flex-col items-center">
+          <span class="text-4xl text-indigo-600 mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-3-3h-4a3 3 0 00-3 3v2h5z" /></svg></span>
+          <h3 class="font-bold text-xl mb-2">Support & Communauté</h3>
+          <p class="text-gray-600">Une équipe disponible et une communauté active pour vous accompagner à chaque étape.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-2xl font-bold text-indigo-600 mb-4 text-center">Notre mission</h2>
+      <div class="bg-white rounded-xl shadow p-6 text-center">
+        <p class="text-gray-700 text-lg">Offrir à tous les Guinéens un accès simple et fiable à l'information immobilière. Nous croyons en un marché plus transparent, accessible et sécurisé pour tous : propriétaires, locataires, acheteurs et investisseurs.</p>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-2xl font-bold text-indigo-600 mb-4 text-center">L'équipe</h2>
+      <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+        <div class="bg-indigo-100 rounded-xl shadow p-6 flex-1 text-center">
+          <h3 class="font-semibold text-lg mb-2">Moussa Sanoh</h3>
+          <p class="text-gray-700 mb-2">Fondateur & Développeur</p>
+          <span class="inline-block bg-indigo-600 text-white px-3 py-1 rounded">Vision & Tech</span>
+        </div>
+        <div class="bg-indigo-50 rounded-xl shadow p-6 flex-1 text-center">
+          <h3 class="font-semibold text-lg mb-2">Votre nom ici ?</h3>
+          <p class="text-gray-700 mb-2">Rejoignez-nous et participez à l'aventure !</p>
+          <span class="inline-block bg-green-600 text-white px-3 py-1 rounded">Recrutement ouvert</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-2xl font-bold text-indigo-600 mb-4 text-center">Contact & Partenariats</h2>
+      <div class="bg-white rounded-xl shadow p-6 text-center">
+        <p class="mb-2 text-gray-700">Une question, une suggestion ou envie de collaborer ? Écrivez-nous :</p>
+        <a href="mailto:contact@mansaloge.com" class="text-indigo-600 underline font-semibold">contact@mansaloge.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t mt-8">
+    <div class="text-center text-sm text-gray-500 py-4">
+      © 2025 MansaLoge. Tous droits réservés.
+    </div>
+  </footer>
+</body>
+</html>

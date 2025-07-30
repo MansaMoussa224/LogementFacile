@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Créer un compte - MansaLoge</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <header class="bg-white shadow p-4 flex justify-between items-center">
+    <a href="index.html" class="text-2xl font-bold text-indigo-600">MansaLoge</a>
+    <nav>
+      <a href="login.html" class="text-indigo-600 hover:underline mr-4">Connexion</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center">
+    <form id="registerForm" class="bg-white p-8 rounded shadow max-w-md w-full">
+      <h2 class="text-2xl font-bold mb-6 text-indigo-700">Créer un compte</h2>
+      <label class="block mb-2">Nom</label>
+      <input type="text" id="nom" class="w-full mb-4 p-2 border rounded" required />
+      <label class="block mb-2">Prénom</label>
+      <input type="text" id="prenom" class="w-full mb-4 p-2 border rounded" required />
+      <label class="block mb-2">Nom d'utilisateur</label>
+      <input type="text" id="username" class="w-full mb-4 p-2 border rounded" required />
+      <label class="block mb-2">Mot de passe</label>
+      <input type="password" id="password" class="w-full mb-4 p-2 border rounded" required />
+      <label class="block mb-2">Confirmer le mot de passe</label>
+      <input type="password" id="confirmPassword" class="w-full mb-4 p-2 border rounded" required />
+      <label class="block mb-2">Rôle</label>
+      <select id="role" class="w-full mb-6 p-2 border rounded" required>
+        <option value="">Choisir un rôle</option>
+        <option value="proprietaire">Propriétaire</option>
+        <option value="locataire">Locataire</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">Créer le compte</button>
+    </form>
+  </main>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nom = document.getElementById('nom').value.trim();
+      const prenom = document.getElementById('prenom').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const role = document.getElementById('role').value;
+
+      if (!nom || !prenom || !username || !password || !confirmPassword || !role) {
+        alert('Veuillez remplir tous les champs.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        alert('Les mots de passe ne correspondent pas.');
+        return;
+      }
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+      if (users.find(u => u.username === username)) {
+        alert('Ce nom d\'utilisateur existe déjà.');
+        return;
+      }
+      const user = { nom, prenom, username, password, role };
+      users.push(user);
+      localStorage.setItem('users', JSON.stringify(users));
+      alert('Compte créé avec succès !');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

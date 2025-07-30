@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utilisateurs - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <header class="bg-white shadow-md px-6 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-indigo-600">Liste des utilisateurs</h1>
+    <a href="admin.html" class="text-indigo-600 hover:underline">← Retour Admin</a>
+  </header>
+
+  <main class="max-w-4xl mx-auto mt-8 px-4">
+    <table class="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
+      <thead class="bg-indigo-600 text-white">
+        <tr>
+          <th class="py-2 px-4 text-left">Nom</th>
+          <th class="py-2 px-4 text-left">Rôle</th>
+          <th class="py-2 px-4 text-left">Action</th>
+        </tr>
+      </thead>
+      <tbody id="userTable"></tbody>
+    </table>
+  </main>
+
+  <script>
+    // Simuler les utilisateurs enregistrés
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+    // Ajout automatique si vide
+    if (users.length === 0) {
+      const exemples = [
+        { username: 'admin', role: 'admin' },
+        { username: 'sophie', role: 'proprietaire' },
+        { username: 'karim', role: 'proprietaire' },
+      ];
+      localStorage.setItem('users', JSON.stringify(exemples));
+    }
+
+    const table = document.getElementById('userTable');
+    const allUsers = JSON.parse(localStorage.getItem('users'));
+
+    allUsers.forEach((user, index) => {
+      const row = document.createElement('tr');
+      row.className = 'border-t';
+      row.innerHTML = `
+        <td class="py-2 px-4">${user.username}</td>
+        <td class="py-2 px-4 capitalize">${user.role}</td>
+        <td class="py-2 px-4">
+          <button onclick="supprimer(${index})" class="text-red-600 hover:underline">Supprimer</button>
+        </td>
+      `;
+      table.appendChild(row);
+    });
+
+    function supprimer(index) {
+      if (confirm("Supprimer cet utilisateur ?")) {
+        const users = JSON.parse(localStorage.getItem('users'));
+        users.splice(index, 1);
+        localStorage.setItem('users', JSON.stringify(users));
+        location.reload();
+      }
+    }
+    
+  </script>
+  
+
+</body>
+</html>

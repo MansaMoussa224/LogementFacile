@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - MansaLoge</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white shadow px-6 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-indigo-600">MansaLoge - Administration</h1>
+    <a href="index.html" class="text-indigo-600 hover:underline">Retour au site</a>
+  </header>
+
+  <!-- Main Admin Content -->
+  <!-- ...HEAD et HEADER identiques... -->
+
+  <main class="max-w-6xl mx-auto mt-8 px-4">
+    <h2 class="text-2xl font-semibold mb-4">Statistiques générales</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div onclick="afficherAnnonces()" class="bg-white shadow rounded p-4 text-center cursor-pointer hover:bg-gray-50">
+        <div class="text-3xl font-bold text-indigo-600" id="stat-annonces">0</div>
+        <div class="text-gray-600 mt-2">Annonces</div>
+      </div>
+      <div onclick="afficherUtilisateurs()"
+        class="bg-white shadow rounded p-4 text-center cursor-pointer hover:bg-gray-50">
+        <div class="text-3xl font-bold text-indigo-600" id="stat-users">0</div>
+        <div class="text-gray-600 mt-2">Utilisateurs</div>
+      </div>
+      <div onclick="afficherMessages()" class="bg-white shadow rounded p-4 text-center">
+        <div class="text-3xl font-bold text-indigo-600" id="stat-messages">0</div>
+        <div class="text-gray-600 mt-2">Messages</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-4 mb-8">
+      <button onclick="afficherUtilisateurs()"
+        class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 font-bold">Gestion des
+        utilisateurs</button>
+      <button onclick="afficherFormAjoutUser()"
+        class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 font-bold">Ajouter un utilisateur</button>
+    </div>
+
+    <div id="form-ajout-user" class="hidden mb-8 bg-white shadow rounded p-6 max-w-md mx-auto">
+      <h2 class="text-xl font-bold mb-4">Ajouter un utilisateur</h2>
+      <form id="ajoutUserForm" class="space-y-4">
+        <input type="text" id="ajout-nom" placeholder="Nom" required class="w-full px-3 py-2 border rounded">
+        <input type="text" id="ajout-prenom" placeholder="Prénom" required class="w-full px-3 py-2 border rounded">
+        <input type="email" id="ajout-email" placeholder="Email" required class="w-full px-3 py-2 border rounded">
+        <select id="ajout-role" class="w-full px-3 py-2 border rounded" required>
+          <option value="utilisateur">Utilisateur</option>
+          <option value="admin">Admin</option>
+        </select>
+        <div class="text-right">
+          <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Ajouter</button>
+          <button type="button" onclick="fermerFormAjoutUser()" class="ml-2 text-gray-600">Annuler</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="section-annonces" class="hidden">
+      <h2 class="text-2xl font-semibold mb-4">Liste des annonces</h2>
+      <div id="admin-annonces" class="space-y-4"></div>
+    </div>
+
+    <div id="section-utilisateurs" class="hidden">
+      <h2 class="text-2xl font-semibold mb-4">Liste des utilisateurs</h2>
+      <div id="admin-utilisateurs" class="space-y-4"></div>
+    </div>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await mettreAJourStatsDashboard();
+    });
+
+    async function mettreAJourStatsDashboard() {
+      try {
+        const [annoncesRes, usersRes, messagesRes] = await Promise.all([
+          fetch('http://localhost:3000/api/annonces'),
+          fetch('http://localhost:3000/api/users'),
+          fetch('http://localhost:3000/api/messages')
+        ]);
+        const annonces = annoncesRes.ok ? await annoncesRes.json() : [];
+        const users = usersRes.ok ? await usersRes.json() : [];
+        const messages = messagesRes.ok ? await messagesRes.json() : [];
+        document.getElementById('stat-annonces').textContent = annonces.length;
+        document.getElementById('stat-users').textContent = users.length;
+        document.getElementById('stat-messages').textContent = messages.length;
+      } catch (e) {
+        document.getElementById('stat-annonces').textContent = '0';
+        document.getElementById('stat-users').textContent = '0';
+        document.getElementById('stat-messages').textContent = '0';
+      }
+    }
+
+    async function afficherAnnonces() {
+      const container = document.getElementById('admin-annonces');
+      document.getElementById('section-annonces').classList.remove('hidden');
+      document.getElementById('section-utilisateurs').classList.add('hidden');
+      container.innerHTML = '';
+      try {
+        const [annoncesRes, usersRes] = await Promise.all([
+          fetch('http://localhost:3000/api/annonces'),
+          fetch('http://localhost:3000/api/users')
+        ]);
+        const annonces = annoncesRes.ok ? await annoncesRes.json() : [];
+        const users = usersRes.ok ? await usersRes.json() : [];
+        if (annonces.length === 0) {
+          container.innerHTML = '<p class="text-gray-500">Aucune annonce disponible.</p>';
+          return;
+        }
+        annonces.forEach((annonce, index) => {
+          const utilisateur = users.find(u => u._id === annonce.userId || u.id === annonce.userId) || { nom: "Inconnu" };
+          const div = document.createElement('div');
+          div.className = 'bg-white shadow p-4 rounded flex flex-col md:flex-row gap-4';
+          div.innerHTML = `
+            <img src="${annonce.image}" alt="Image logement" class="w-32 h-32 object-cover rounded">
+            <div class="flex-1">
+              <h3 class="text-xl font-bold">${annonce.titre}</h3>
+              <p class="text-gray-700">${annonce.description}</p>
+              <p class="font-semibold mt-2">${annonce.prix} GNF</p>
+              <p class="text-sm text-gray-500">Publié par : <strong>${utilisateur.nom || 'N/A'}</strong></p>
+              <div class="mt-4 space-x-2">
+                <button class="bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600" data-id="${annonce._id || annonce.id}" onclick="voirPlusAnnonceHandler(event)">Voir plus</button>
+                <button class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600" data-id="${annonce._id || annonce.id}" onclick="contacterAnnonceHandler(event)">Contact</button>
+                <button onclick="modifierAnnonce('${annonce._id || annonce.id}')" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Modifier</button>
+                <button onclick="supprimerAnnonce('${annonce._id || annonce.id}')" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Supprimer</button>
+              </div>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      } catch (e) {
+        container.innerHTML = '<p class="text-red-500">Erreur lors du chargement des annonces.</p>';
+      }
+      await mettreAJourStatsDashboard();
+    }
+// Handler pour le bouton "Voir plus"
+function voirPlusAnnonceHandler(event) {
+  const id = event.currentTarget.getAttribute('data-id');
+  voirPlusAnnonce(id);
+}
+
+// Handler pour le bouton "Contact"
+function contacterAnnonceHandler(event) {
+  const id = event.currentTarget.getAttribute('data-id');
+  contacterAnnonce(id);
+}
+
+// Affiche un modal avec les détails complets de l'annonce
+async function voirPlusAnnonce(id) {
+  try {
+    // Supprimer le modal existant s'il y en a un
+    const oldModal = document.getElementById('modal-voirplus-annonce');
+    if (oldModal) oldModal.remove();
+    const res = await fetch(`http://localhost:3000/api/annonces/${id}`);
+    if (!res.ok) throw new Error('Erreur lors de la récupération de l\'annonce');
+    const annonce = await res.json();
+    let html = `
+      <div class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" id="modal-voirplus-annonce">
+        <div class="bg-white p-6 rounded shadow-md w-full max-w-lg relative">
+          <button onclick="document.getElementById('modal-voirplus-annonce').remove()" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">&times;</button>
+          <img src="${annonce.image}" alt="Image logement" class="w-full h-48 object-cover rounded mb-4">
+          <h3 class="text-2xl font-bold mb-2">${annonce.titre}</h3>
+          <p class="mb-2">${annonce.description}</p>
+          <p class="font-semibold mb-2">${annonce.prix} GNF</p>
+          <p class="text-sm text-gray-500 mb-2">Publié par : <strong>${annonce.nomUtilisateur || 'N/A'}</strong></p>
+          <button class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600" onclick="contacterAnnonce('${annonce._id || annonce.id}')">Contact</button>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', html);
+  } catch (e) {
+    alert('Impossible de charger les détails de l\'annonce.');
+  }
+}
+
+// Ouvre un modal de contact (formulaire ou mailto)
+async function contacterAnnonce(id) {
+  try {
+    // Supprimer le modal existant s'il y en a un
+    const oldModal = document.getElementById('modal-contact-annonce');
+    if (oldModal) oldModal.remove();
+    // On récupère l'annonce pour obtenir l'email du propriétaire
+    const res = await fetch(`http://localhost:3000/api/annonces/${id}`);
+    if (!res.ok) throw new Error('Erreur lors de la récupération de l\'annonce');
+    const annonce = await res.json();
+    // Si l'annonce contient un email, propose un mailto, sinon un formulaire
+    let email = annonce.email || annonce.emailUtilisateur || '';
+    let html = `
+      <div class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" id="modal-contact-annonce">
+        <div class="bg-white p-6 rounded shadow-md w-full max-w-lg relative">
+          <button onclick="document.getElementById('modal-contact-annonce').remove()" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">&times;</button>
+          <h3 class="text-xl font-bold mb-4">Contacter le propriétaire</h3>
+          ${email ? `<a href='mailto:${email}' class='bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700'>Envoyer un email</a>` : `
+            <form onsubmit=\"event.preventDefault(); envoyerMessageContact('${id}');\" class='space-y-4'>
+              <input type='text' id='contact-nom' placeholder='Votre nom' required class='w-full px-3 py-2 border rounded'>
+              <input type='email' id='contact-email' placeholder='Votre email' required class='w-full px-3 py-2 border rounded'>
+              <textarea id='contact-message' placeholder='Votre message' required class='w-full px-3 py-2 border rounded h-24'></textarea>
+              <button type='submit' class='bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700'>Envoyer</button>
+            </form>`}
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', html);
+  } catch (e) {
+    alert('Impossible d\'ouvrir le contact.');
+  }
+}
+
+// Envoie un message de contact via l'API
+async function envoyerMessageContact(annonceId) {
+  const nom = document.getElementById('contact-nom').value;
+  const email = document.getElementById('contact-email').value;
+  const message = document.getElementById('contact-message').value;
+  try {
+    const res = await fetch('http://localhost:3000/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nom, email, contenu: message, annonceId })
+    });
+    if (!res.ok) throw new Error('Erreur lors de l\'envoi du message');
+    alert('Message envoyé !');
+    document.getElementById('modal-contact-annonce').remove();
+  } catch (e) {
+    alert('Erreur lors de l\'envoi du message.');
+  }
+}
+    
+
+    function afficherUtilisateurs() {
+      document.getElementById('form-ajout-user').classList.add('hidden');
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const container = document.getElementById('admin-utilisateurs');
+      document.getElementById('section-utilisateurs').classList.remove('hidden');
+      document.getElementById('section-annonces').classList.add('hidden');
+      container.innerHTML = '';
+
+      if (users.length === 0) {
+        container.innerHTML = '<p class="text-gray-500">Aucun utilisateur trouvé.</p>';
+        return;
+      }
+
+      users.forEach((user, index) => {
+        const div = document.createElement('div');
+        div.className = 'bg-white shadow p-4 rounded flex flex-col md:flex-row justify-between items-center';
+        div.innerHTML = `
+      <div>
+        <h3 class="text-lg font-bold">${user.nom} ${user.prenom}</h3>
+        <p class="text-gray-600">${user.email}</p>
+        <p class="text-sm text-gray-500">Rôle : ${user.role}</p>
+      </div>
+      <div class="mt-2 md:mt-0">
+        <button onclick="modifierUser(${index})" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Modifier</button>
+        <button onclick="supprimerUser(${index})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ml-2">Supprimer</button>
+      </div>
+    `;
+        container.appendChild(div);
+      });
+    }
+    function afficherMessages() {
+      const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+      const container = document.getElementById('admin-messages');
+
+      // Affiche la bonne section
+      document.getElementById('section-utilisateurs').classList.add('hidden');
+      document.getElementById('section-annonces').classList.add('hidden');
+      document.getElementById('section-messages').classList.remove('hidden');
+
+      container.innerHTML = '';
+
+      if (messages.length === 0) {
+        container.innerHTML = '<p class="text-gray-500">Aucun message trouvé.</p>';
+        return;
+      }
+
+      messages.forEach((message, index) => {
+        const div = document.createElement('div');
+        div.className = 'bg-white shadow p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center mb-4';
+        div.innerHTML = `
+      <div>
+        <h3 class="text-lg font-bold">${message.nom} ${message.prenom || ''}</h3>
+        <p class="text-gray-600">${message.email}</p>
+        <p class="text-gray-700 mt-2">${message.contenu || message.message}</p>
+        <p class="text-sm text-gray-500 mt-1">Reçu le : ${message.date || 'Date inconnue'}</p>
+      </div>
+      <div class="mt-4 md:mt-0 md:ml-4">
+        <button onclick="modifierMessage(${index})" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Modifier</button>
+        <button onclick="supprimerMessage(${index})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ml-2">Supprimer</button>
+      </div>
+    `;
+        container.appendChild(div);
+      });
+    }
+    function supprimerMessage(index) {
+      const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+      if (confirm('Voulez-vous vraiment supprimer ce message ?')) {
+        messages.splice(index, 1);
+        localStorage.setItem('messages', JSON.stringify(messages));
+        afficherMessages();
+      }
+    }
+
+
+
+    // Fonctions actions
+    async function supprimerAnnonce(id) {
+      if (confirm("Supprimer cette annonce ?")) {
+        try {
+          const res = await fetch(`http://localhost:3000/api/annonces/${id}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error('Erreur lors de la suppression');
+          await afficherAnnonces();
+        } catch (e) {
+          alert('Erreur lors de la suppression.');
+        }
+      }
+    }
+
+    function modifierAnnonce(id) {
+      alert("Redirection vers le formulaire de modification (à implémenter pour l'annonce " + id + ")");
+    }
+
+    function supprimerUser(index) {
+      if (confirm("Supprimer cet utilisateur ?")) {
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        users.splice(index, 1);
+        localStorage.setItem('users', JSON.stringify(users));
+        afficherUtilisateurs();
+      }
+    }
+
+    function modifierUser(index) {
+      alert("Redirection vers le formulaire de modification (à implémenter)");
+    }
+    let indexMessageActuel = null;
+
+    function modifierMessage(index) {
+      const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+      const msg = messages[index];
+      indexMessageActuel = index;
+
+      document.getElementById('edit-nom').value = msg.nom || '';
+      document.getElementById('edit-email').value = msg.email || '';
+      document.getElementById('edit-contenu').value = msg.contenu || msg.message || '';
+
+      document.getElementById('modal-modifier-message').classList.remove('hidden');
+    }
+
+    function enregistrerModificationMessage() {
+      const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+      messages[indexMessageActuel] = {
+        ...messages[indexMessageActuel],
+        nom: document.getElementById('edit-nom').value,
+        email: document.getElementById('edit-email').value,
+        contenu: document.getElementById('edit-contenu').value,
+      };
+      localStorage.setItem('messages', JSON.stringify(messages));
+      fermerModaleMessage();
+      afficherMessages();
+    }
+
+    function fermerModaleMessage() {
+      document.getElementById('modal-modifier-message').classList.add('hidden');
+    }
+
+    function fermerModaleAnnonce() {
+      document.getElementById('modal-modifier-annonce').classList.add('hidden');
+    }
+  </script>
+  <!-- Modale Modification Annonce -->
+  <div id="modal-modifier-annonce"
+    class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded shadow-md w-full max-w-lg relative">
+      <h3 class="text-xl font-bold mb-4">Modifier l'annonce</h3>
+      <form id="form-modifier-annonce" class="space-y-4">
+        <input type="text" name="titre" id="mod-titre" placeholder="Titre" required
+          class="w-full px-3 py-2 border rounded">
+        <textarea name="description" id="mod-description" placeholder="Description" required
+          class="w-full px-3 py-2 border rounded h-24"></textarea>
+        <input type="number" name="prix" id="mod-prix" placeholder="Prix" required
+          class="w-full px-3 py-2 border rounded">
+        <input type="url" name="image" id="mod-image" placeholder="Lien image" required
+          class="w-full px-3 py-2 border rounded">
+        <div class="text-right">
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Enregistrer</button>
+          <button type="button" onclick="fermerModaleAnnonce()" class="ml-2 text-gray-600">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Modale Modification Utilisateur -->
+  <div id="modal-modifier-user"
+    class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded shadow-md w-full max-w-lg relative">
+      <h3 class="text-xl font-bold mb-4">Modifier l'utilisateur</h3>
+      <form id="form-modifier-user" class="space-y-4">
+        <input type="text" name="nom" id="mod-user-nom" placeholder="Nom" required
+          class="w-full px-3 py-2 border rounded">
+        <input type="text" name="prenom" id="mod-user-prenom" placeholder="Prénom" required
+          class="w-full px-3 py-2 border rounded">
+        <input type="email" name="email" id="mod-user-email" placeholder="Email" required
+          class="w-full px-3 py-2 border rounded">
+        <select name="role" id="mod-user-role" class="w-full px-3 py-2 border rounded" required>
+          <option value="utilisateur">Utilisateur</option>
+          <option value="admin">Admin</option>
+        </select>
+        <div class="text-right">
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Enregistrer</button>
+          <button type="button" onclick="fermerModaleUser()" class="ml-2 text-gray-600">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- Modale Modification Message -->
+  <div id="modal-modifier-message"
+    class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded shadow-md w-full max-w-lg relative">
+      <h3 class="text-xl font-bold mb-4">Modifier le message</h3>
+      <form id="form-modifier-message" class="space-y-4"
+        onsubmit="event.preventDefault(); enregistrerModificationMessage();">
+        <input type="text" id="edit-nom" placeholder="Nom" required class="w-full px-3 py-2 border rounded">
+        <input type="email" id="edit-email" placeholder="Email" required class="w-full px-3 py-2 border rounded">
+        <textarea id="edit-contenu" placeholder="Message" required
+          class="w-full px-3 py-2 border rounded h-24"></textarea>
+        <div class="text-right">
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Enregistrer</button>
+          <button type="button" onclick="fermerModaleMessage()" class="ml-2 text-gray-600">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ajouter un Logement</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50">
+
+  <header class="bg-white shadow p-4">
+      <a href="index.html" class="text-2xl font-bold text-indigo-600">MansaLoge</a>
+  </header>
+
+  <main class="p-6 max-w-2xl mx-auto bg-white mt-6 rounded shadow">
+    <h2 class="text-xl font-semibold mb-4">Ajouter une annonce</h2>
+
+    <form id="formAnnonce">
+      <label class="block mb-2">Type de logement</label>
+      <select id="type" class="w-full mb-4 p-2 border rounded" required>
+        <option value="">Choisir le type</option>
+        <option value="Appartement">Appartement</option>
+        <option value="Maison">Maison</option>
+        <option value="Studio">Studio</option>
+        <option value="Chambre">Chambre</option>
+      </select>
+
+      <label class="block mb-2">Situation</label>
+      <select id="situation" class="w-full mb-4 p-2 border rounded" required>
+        <option value="">Choisir la situation</option>
+        <option value="À louer">À louer</option>
+        <option value="À vendre">À vendre</option>
+      </select>
+
+      <label class="block mb-2">Adresse</label>
+      <input type="text" id="adresse" class="w-full mb-4 p-2 border rounded" placeholder="Ex: Quartier, rue, etc." />
+
+      <label class="block mb-2">Surface (m²)</label>
+      <input type="number" id="surface" class="w-full mb-4 p-2 border rounded" placeholder="Ex: 80" />
+
+      <label class="block mb-2">Chambres</label>
+      <input type="number" id="chambres" class="w-full mb-4 p-2 border rounded" placeholder="Ex: 2" />
+
+      <label class="block mb-2">Salles de bain</label>
+      <input type="number" id="sdb" class="w-full mb-4 p-2 border rounded" placeholder="Ex: 1" />
+
+      <label class="block mb-2">Localité</label>
+      <input type="text" id="localite" class="w-full mb-4 p-2 border rounded" placeholder="Ex: Kipé, Taouyah, etc." required />
+
+      <label class="block mb-2">Description</label>
+      <textarea id="description" class="w-full mb-4 p-2 border rounded" rows="4" required></textarea>
+
+      <label class="block mb-2">Prix (GNF / mois)</label>
+      <input type="number" id="prix" class="w-full mb-4 p-2 border rounded" required />
+
+      <label class="block mb-2">Accès</label>
+      <input type="text" id="acces" class="w-full mb-4 p-2 border rounded" placeholder="Ex: route goudronnée, ruelle, etc." required />
+
+      <label class="block mb-2">Électricité</label>
+      <input type="text" id="electricite" class="w-full mb-4 p-2 border rounded" placeholder="Ex: EDG, groupe, etc." required />
+
+      <label class="block mb-2">Eau</label>
+      <input type="text" id="eau" class="w-full mb-4 p-2 border rounded" placeholder="Ex: robinet, forage, etc." required />
+
+      <label class="inline-flex items-center mb-4">
+        <input type="checkbox" id="meuble" class="form-checkbox h-5 w-5 text-indigo-600" />
+        <span class="ml-2">Meublé</span>
+      </label>
+
+      <label class="block mb-2">Image (URL ou Galerie)</label>
+      <input type="url" id="image" class="w-full mb-2 p-2 border rounded" placeholder="Coller une URL d'image" />
+      <input type="file" id="imageFile" accept="image/*" class="w-full mb-4 p-2 border rounded" />
+
+      <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Publier</button>
+    </form>
+  </main>
+
+  <script>
+    document.getElementById('formAnnonce').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const type = document.getElementById('type').value.trim();
+      const situation = document.getElementById('situation').value.trim();
+      const adresse = document.getElementById('adresse').value.trim();
+      const surface = document.getElementById('surface').value.trim();
+      const chambres = document.getElementById('chambres').value.trim();
+      const sdb = document.getElementById('sdb').value.trim();
+      const localite = document.getElementById('localite').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const prix = document.getElementById('prix').value.trim();
+      const acces = document.getElementById('acces').value.trim();
+      const electricite = document.getElementById('electricite').value.trim();
+      const eau = document.getElementById('eau').value.trim();
+      const meuble = document.getElementById('meuble').checked;
+      const imageUrl = document.getElementById('image').value.trim();
+      const imageFile = document.getElementById('imageFile').files[0];
+
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+      if (!currentUser) {
+        alert('Vous devez être connecté pour publier une annonce.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      function enregistrerAnnonce(imageFinale) {
+        const annonce = {
+          type,
+          situation: situation || 'Non précisée',
+          adresse: adresse || 'Non précisée',
+          surface: surface || 'Non précisée',
+          chambres: chambres || 'Non précisé',
+          sdb: sdb || 'Non précisé',
+          localite,
+          description,
+          prix,
+          acces,
+          electricite,
+          eau,
+          meuble,
+          image: imageFinale || '',
+          auteur: currentUser.username
+        };
+        fetch('http://localhost:3000/api/annonces', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(annonce)
+        })
+        .then(res => {
+          if (!res.ok) throw new Error('Erreur lors de la publication');
+          return res.json();
+        })
+        .then(() => {
+          alert('Annonce publiée avec succès !');
+          window.location.href = 'index.html';
+        })
+        .catch(() => alert('Erreur lors de la publication de l\'annonce.'));
+      }
+
+      if (imageFile) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          enregistrerAnnonce(event.target.result);
+        };
+        reader.readAsDataURL(imageFile);
+      } else if (imageUrl) {
+        enregistrerAnnonce(imageUrl);
+      } else {
+        enregistrerAnnonce(''); // Pas d'image
+      }
+    });
+  // Protection d'accès à la page
+  const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+  if (!currentUser) {
+    alert("Vous devez être connecté pour accéder à cette page.");
+    window.location.href = 'login.html';
+  }
+</script>
+
+</body>
+</html>
