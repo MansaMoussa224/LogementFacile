@@ -77,6 +77,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       await mettreAJourStatsDashboard();
+      setInterval(mettreAJourStatsDashboard, 10000); // Mise à jour auto toutes les 10s
     });
 
     async function mettreAJourStatsDashboard() {
@@ -236,74 +237,83 @@ async function envoyerMessageContact(annonceId) {
 
     function afficherUtilisateurs() {
       document.getElementById('form-ajout-user').classList.add('hidden');
-      const users = JSON.parse(localStorage.getItem('users') || '[]');
       const container = document.getElementById('admin-utilisateurs');
       document.getElementById('section-utilisateurs').classList.remove('hidden');
       document.getElementById('section-annonces').classList.add('hidden');
       container.innerHTML = '';
-
-      if (users.length === 0) {
-        container.innerHTML = '<p class="text-gray-500">Aucun utilisateur trouvé.</p>';
-        return;
-      }
-
-      users.forEach((user, index) => {
-        const div = document.createElement('div');
-        div.className = 'bg-white shadow p-4 rounded flex flex-col md:flex-row justify-between items-center';
-        div.innerHTML = `
-      <div>
-        <h3 class="text-lg font-bold">${user.nom} ${user.prenom}</h3>
-        <p class="text-gray-600">${user.email}</p>
-        <p class="text-sm text-gray-500">Rôle : ${user.role}</p>
-      </div>
-      <div class="mt-2 md:mt-0">
-        <button onclick="modifierUser(${index})" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Modifier</button>
-        <button onclick="supprimerUser(${index})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ml-2">Supprimer</button>
-      </div>
-    `;
-        container.appendChild(div);
-      });
+      fetch('http://localhost:3000/api/users')
+        .then(res => res.ok ? res.json() : [])
+        .then(users => {
+          if (!users || users.length === 0) {
+            container.innerHTML = '<p class="text-gray-500">Aucun utilisateur trouvé.</p>';
+            return;
+          }
+          users.forEach((user, index) => {
+            const div = document.createElement('div');
+            div.className = 'bg-white shadow p-4 rounded flex flex-col md:flex-row justify-between items-center';
+            div.innerHTML = `
+          <div>
+            <h3 class="text-lg font-bold">${user.nom} ${user.prenom}</h3>
+            <p class="text-gray-600">${user.email}</p>
+            <p class="text-sm text-gray-500">Rôle : ${user.role}</p>
+          </div>
+          <div class="mt-2 md:mt-0 flex gap-2">
+            <button onclick="voirUser('${user._id || user.id}', '${user.nom}', '${user.prenom}', '${user.email}', '${user.role}')" class="bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600">Voir</button>
+            <button onclick="ouvrirModaleModifierUser('${user._id || user.id}', '${user.nom}', '${user.prenom}', '${user.email}', '${user.role}')" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Modifier</button>
+            <button onclick="supprimerUser('${user._id || user.id}')" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Supprimer</button>
+          </div>
+        `;
+            container.appendChild(div);
+          });
+        })
+        .catch(() => {
+          container.innerHTML = '<p class="text-red-500">Erreur lors du chargement des utilisateurs.</p>';
+        });
     }
     function afficherMessages() {
-      const messages = JSON.parse(localStorage.getItem('messages') || '[]');
       const container = document.getElementById('admin-messages');
-
       // Affiche la bonne section
       document.getElementById('section-utilisateurs').classList.add('hidden');
       document.getElementById('section-annonces').classList.add('hidden');
       document.getElementById('section-messages').classList.remove('hidden');
-
       container.innerHTML = '';
-
-      if (messages.length === 0) {
-        container.innerHTML = '<p class="text-gray-500">Aucun message trouvé.</p>';
-        return;
-      }
-
-      messages.forEach((message, index) => {
-        const div = document.createElement('div');
-        div.className = 'bg-white shadow p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center mb-4';
-        div.innerHTML = `
-      <div>
-        <h3 class="text-lg font-bold">${message.nom} ${message.prenom || ''}</h3>
-        <p class="text-gray-600">${message.email}</p>
-        <p class="text-gray-700 mt-2">${message.contenu || message.message}</p>
-        <p class="text-sm text-gray-500 mt-1">Reçu le : ${message.date || 'Date inconnue'}</p>
-      </div>
-      <div class="mt-4 md:mt-0 md:ml-4">
-        <button onclick="modifierMessage(${index})" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Modifier</button>
-        <button onclick="supprimerMessage(${index})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ml-2">Supprimer</button>
-      </div>
-    `;
-        container.appendChild(div);
-      });
+      fetch('http://localhost:3000/api/messages')
+        .then(res => res.ok ? res.json() : [])
+        .then(messages => {
+          if (!messages || messages.length === 0) {
+            container.innerHTML = '<p class="text-gray-500">Aucun message trouvé.</p>';
+            return;
+          }
+          messages.forEach((message, index) => {
+            const div = document.createElement('div');
+            div.className = 'bg-white shadow p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center mb-4';
+            div.innerHTML = `
+          <div>
+            <h3 class="text-lg font-bold">${message.nom} ${message.prenom || ''}</h3>
+            <p class="text-gray-600">${message.email}</p>
+            <p class="text-gray-700 mt-2">${message.contenu || message.message}</p>
+            <p class="text-sm text-gray-500 mt-1">Reçu le : ${message.date || 'Date inconnue'}</p>
+          </div>
+          <div class="mt-4 md:mt-0 md:ml-4">
+            <button onclick="modifierMessage(${index})" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Modifier</button>
+            <button onclick="supprimerMessage('${message._id || message.id}')" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ml-2">Supprimer</button>
+          </div>
+        `;
+            container.appendChild(div);
+          });
+        })
+        .catch(() => {
+          container.innerHTML = '<p class="text-red-500">Erreur lors du chargement des messages.</p>';
+        });
     }
     function supprimerMessage(index) {
-      const messages = JSON.parse(localStorage.getItem('messages') || '[]');
       if (confirm('Voulez-vous vraiment supprimer ce message ?')) {
-        messages.splice(index, 1);
-        localStorage.setItem('messages', JSON.stringify(messages));
-        afficherMessages();
+        fetch(`http://localhost:3000/api/messages/${index}`, { method: 'DELETE' })
+          .then(res => {
+            if (!res.ok) throw new Error('Erreur lors de la suppression');
+            afficherMessages();
+          })
+          .catch(() => alert('Erreur lors de la suppression du message.'));
       }
     }
 
@@ -326,18 +336,74 @@ async function envoyerMessageContact(annonceId) {
       alert("Redirection vers le formulaire de modification (à implémenter pour l'annonce " + id + ")");
     }
 
-    function supprimerUser(index) {
-      if (confirm("Supprimer cet utilisateur ?")) {
-        const users = JSON.parse(localStorage.getItem('users') || '[]');
-        users.splice(index, 1);
-        localStorage.setItem('users', JSON.stringify(users));
-        afficherUtilisateurs();
-      }
+async function supprimerUser(id) {
+  if (confirm("Supprimer cet utilisateur ?")) {
+    try {
+      const res = await fetch(`http://localhost:3000/api/users/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Erreur lors de la suppression');
+      alert('Utilisateur supprimé.');
+      afficherUtilisateurs();
+      await mettreAJourStatsDashboard();
+    } catch (e) {
+      alert('Erreur lors de la suppression.');
     }
+  }
+}
 
-    function modifierUser(index) {
-      alert("Redirection vers le formulaire de modification (à implémenter)");
-    }
+function voirUser(id, nom, prenom, email, role) {
+  // Supprimer un ancien modal si présent
+  const oldModal = document.getElementById('modal-voir-user');
+  if (oldModal) oldModal.remove();
+  let html = `
+    <div class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" id="modal-voir-user">
+      <div class="bg-white p-6 rounded shadow-md w-full max-w-md relative">
+        <button onclick="document.getElementById('modal-voir-user').remove()" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">&times;</button>
+        <h3 class="text-xl font-bold mb-4">Détail utilisateur</h3>
+        <div class="space-y-2">
+          <div><span class="font-semibold">Nom :</span> ${nom}</div>
+          <div><span class="font-semibold">Prénom :</span> ${prenom}</div>
+          <div><span class="font-semibold">Email :</span> ${email}</div>
+          <div><span class="font-semibold">Rôle :</span> ${role}</div>
+          <div><span class="font-semibold">ID :</span> ${id}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+let userIdAModifier = null;
+function ouvrirModaleModifierUser(id, nom, prenom, email, role) {
+  userIdAModifier = id;
+  document.getElementById('mod-user-nom').value = nom || '';
+  document.getElementById('mod-user-prenom').value = prenom || '';
+  document.getElementById('mod-user-email').value = email || '';
+  document.getElementById('mod-user-role').value = role || 'utilisateur';
+  document.getElementById('modal-modifier-user').classList.remove('hidden');
+}
+
+document.getElementById('form-modifier-user').onsubmit = async function(e) {
+  e.preventDefault();
+  if (!userIdAModifier) return;
+  const nom = document.getElementById('mod-user-nom').value;
+  const prenom = document.getElementById('mod-user-prenom').value;
+  const email = document.getElementById('mod-user-email').value;
+  const role = document.getElementById('mod-user-role').value;
+  try {
+    const res = await fetch(`http://localhost:3000/api/users/${userIdAModifier}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nom, prenom, email, role })
+    });
+    if (!res.ok) throw new Error('Erreur lors de la modification');
+    alert('Utilisateur modifié avec succès.');
+    document.getElementById('modal-modifier-user').classList.add('hidden');
+    afficherUtilisateurs();
+    await mettreAJourStatsDashboard();
+  } catch (e) {
+    alert('Erreur lors de la modification : ' + e.message);
+  }
+};
+
     let indexMessageActuel = null;
 
     function modifierMessage(index) {

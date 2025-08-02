@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Messages de contact - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+  <header class="bg-white shadow-md py-4 px-8 flex justify-between items-center w-full mb-8">
+    <a href="adminDashboard.html" class="text-2xl font-bold text-indigo-600">MansaLoge Admin</a>
+    <a href="adminDashboard.html" class="text-indigo-600 hover:underline">Retour au dashboard</a>
+  </header>
+  <main class="flex-1 flex flex-col items-center justify-center w-full">
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-3xl mx-auto">
+      <h2 class="text-2xl font-bold mb-6 text-indigo-700 text-center">Messages de contact reçus</h2>
+      <div class="mb-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <input id="filtreEmail" type="email" placeholder="Filtrer par email..." class="border p-2 rounded w-full md:w-64" />
+        <input id="filtreNumero" type="text" placeholder="Filtrer par numéro..." class="border p-2 rounded w-full md:w-64" />
+        <button onclick="resetFiltre()" class="bg-gray-200 px-3 py-1 rounded hover:bg-gray-300">Réinitialiser</button>
+      </div>
+      <div id="messagesList" class="space-y-4"></div>
+      <div id="deleteStatus" class="mt-4 text-center text-lg"></div>
+    </div>
+  </main>
+  <script>
+    let allMessages = [];
+    async function chargerMessages() {
+      const res = await fetch('/api/contact-messages');
+      allMessages = await res.json();
+      afficherMessages();
+    }
+
+    function afficherMessages() {
+      const filtreEmail = document.getElementById('filtreEmail').value.trim().toLowerCase();
+      const filtreNumero = document.getElementById('filtreNumero').value.trim();
+      let messages = allMessages;
+      if (filtreEmail) {
+        messages = messages.filter(m => (m.email || '').toLowerCase().includes(filtreEmail));
+      }
+      if (filtreNumero) {
+        messages = messages.filter(m => (m.numero || '').includes(filtreNumero));
+      }
+      let html = '';
+      if (!Array.isArray(messages) || messages.length === 0) {
+        html = '<p class="text-gray-600 text-center">Aucun message reçu.</p>';
+      } else {
+        html = messages.map(m => `
+          <div class="border rounded-lg p-4 bg-indigo-50">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-bold text-indigo-700">${m.nom}</span>
+              <span class="text-sm text-gray-500">${new Date(m.date).toLocaleString()}</span>
+            </div>
+            <div class="text-gray-700 mb-1"><span class="font-semibold">Email :</span> ${m.email}</div>
+            ${m.numero ? `<div class='text-gray-700 mb-1'><span class='font-semibold'>Numéro :</span> ${m.numero}</div>` : ''}
+            <div class="text-gray-800 whitespace-pre-line mb-2">${m.message}</div>
+            <button onclick="supprimerMessage('${m._id}')" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-700">Supprimer</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('messagesList').innerHTML = html;
+    }
+
+    document.getElementById('filtreEmail').addEventListener('input', afficherMessages);
+    document.getElementById('filtreNumero').addEventListener('input', afficherMessages);
+    window.resetFiltre = function() {
+      document.getElementById('filtreEmail').value = '';
+      document.getElementById('filtreNumero').value = '';
+      afficherMessages();
+    }
+
+    async function supprimerMessage(id) {
+      if (!confirm('Supprimer ce message ?')) return;
+      const res = await fetch(`/api/contact-messages/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      document.getElementById('deleteStatus').textContent = data.message;
+      await chargerMessages();
+    }
+    chargerMessages();
+  </script>
+</body>
+</html>

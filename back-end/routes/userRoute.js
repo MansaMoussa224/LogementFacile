@@ -7,6 +7,9 @@ const userController = require('../controller/userController');
 router.get('/', userController.getUsers);
 // POST create user
 router.post('/', userController.createUser);
+
+// POST login user
+router.post('/login', userController.loginUser);
 // PUT update user
 router.put('/:id', userController.updateUser);
 // DELETE user

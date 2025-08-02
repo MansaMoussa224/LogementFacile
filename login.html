@@ -20,21 +20,42 @@
   </div>
 
   <script>
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const username = this.username.value.trim();
       const password = this.password.value;
-      const users = JSON.parse(localStorage.getItem('users') || '[]');
-      const user = users.find(u => u.username === username && u.password === password);
-      if (!user) {
-        alert("Identifiants incorrects. Veuillez réessayer.");
-        return;
-      }
-      localStorage.setItem('currentUser', JSON.stringify(user));
-      if (user.role === 'admin') {
-        window.location.href = 'adminDashboard.html';
-      } else {
-        window.location.href = 'dashboard.html';
+      try {
+        const res = await fetch('http://localhost:3000/api/users/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) {
+          let msg = "Identifiants incorrects. Veuillez réessayer.";
+          try {
+            const error = await res.json();
+            if (error && error.message) msg = error.message;
+          } catch {}
+          alert(msg);
+          return;
+        }
+        const user = await res.json();
+        if (!user || !user.role) {
+          alert("Erreur de connexion : utilisateur ou rôle manquant dans la réponse serveur.");
+          return;
+        }
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        if (user.role === 'admin') {
+          window.location.href = 'adminDashboard.html';
+        } else if (user.role === 'proprietaire') {
+          window.location.href = 'dashboardProprietaire.html';
+        } else if (user.role === 'locataire') {
+          window.location.href = 'dashboardLocataire.html';
+        } else {
+          window.location.href = 'index.html';
+        }
+      } catch (err) {
+        alert("Erreur lors de la connexion. Veuillez réessayer.");
       }
     });
   </script>

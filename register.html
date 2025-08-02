@@ -27,6 +27,8 @@
       <input type="password" id="password" class="w-full mb-4 p-2 border rounded" required />
       <label class="block mb-2">Confirmer le mot de passe</label>
       <input type="password" id="confirmPassword" class="w-full mb-4 p-2 border rounded" required />
+      <label for="email">Email</label>
+      <input type="email" id="email" class="w-full mb-4 p-2 border rounded" required />
       <label class="block mb-2">Rôle</label>
       <select id="role" class="w-full mb-6 p-2 border rounded" required>
         <option value="">Choisir un rôle</option>
@@ -39,16 +41,17 @@
   </main>
 
   <script>
-    document.getElementById('registerForm').addEventListener('submit', function(e) {
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const nom = document.getElementById('nom').value.trim();
       const prenom = document.getElementById('prenom').value.trim();
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
       const confirmPassword = document.getElementById('confirmPassword').value;
+      const email = document.getElementById('email').value;
       const role = document.getElementById('role').value;
 
-      if (!nom || !prenom || !username || !password || !confirmPassword || !role) {
+      if (!nom || !prenom || !username || !password || !confirmPassword || !email || !role) {
         alert('Veuillez remplir tous les champs.');
         return;
       }
@@ -56,16 +59,23 @@
         alert('Les mots de passe ne correspondent pas.');
         return;
       }
-      let users = JSON.parse(localStorage.getItem('users') || '[]');
-      if (users.find(u => u.username === username)) {
-        alert('Ce nom d\'utilisateur existe déjà.');
-        return;
+      try {
+        // La route est correcte : /api/users
+        const res = await fetch('http://localhost:3000/api/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nom, prenom, username, password, email, role })
+        });
+        if (!res.ok) {
+          const error = await res.json();
+          alert(error.message || 'Erreur lors de la création du compte.');
+          return;
+        }
+        alert('Compte créé avec succès !');
+        window.location.href = 'login.html';
+      } catch (err) {
+        alert('Erreur lors de la création du compte.');
       }
-      const user = { nom, prenom, username, password, role };
-      users.push(user);
-      localStorage.setItem('users', JSON.stringify(users));
-      alert('Compte créé avec succès !');
-      window.location.href = 'login.html';
     });
   </script>
 </body>
